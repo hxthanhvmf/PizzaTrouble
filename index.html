@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pizza Trouble">
+<meta name="theme-color" content="#7aadd0">
+<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;-webkit-text-size-adjust:100%}html{background:#4788ba}body{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);min-height:100vh!important;touch-action:manipulation}[hidden]{display:none!important}</style>
+<title>Pizza Trouble</title>
+<meta name="claude:search" content="Pizza Trouble, game giải đố: xoay các vòng bánh và trượt viên topping trong rãnh để đưa mỗi viên về miếng cùng màu. Có ba cỡ S, M, L. A rotating ring sliding-ball puzzle.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* one fixed look, taken from the screenshots: blue table, round board, flat colours */
+:root{--sky:#7aadd0;--deep:#4788ba;--ink:#10293f;--paper:#fff;color-scheme:light}
+body{background:radial-gradient(circle at 50% 35%,var(--sky),var(--deep));min-height:100%;color:var(--ink);font:15px/1.45 system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+main{max-width:560px;margin:0 auto;padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{font:600 15px system-ui,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:999px;padding:9px 13px;box-shadow:0 2px 0 #0003;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+svg{width:100%;height:auto;touch-action:none;display:block}
+.opt{justify-content:center}
+.stage{position:relative}
+.stage.paused svg{visibility:hidden}
+#cover{position:absolute;inset:2%;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:20px}
+#cover[hidden]{display:none}
+#cover button{background:var(--ink);color:var(--paper)}
+.panel{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:4px 6px;border-bottom:1px solid #0001}
+.panel button{box-shadow:none;background:#e8eef4}
+.panel button[aria-pressed=true]{background:var(--ink);color:#fff}
+.stat{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600;font-variant-numeric:tabular-nums}
+#msg{min-height:44px;text-align:center;font-weight:600}
+p{margin:0;font-size:13.5px}
+</style>
+</head><body>
+<main>
+<header><h1>Pizza Trouble</h1><div class="row" id="sizes"></div></header>
+<div class="row opt" id="levels"><button id="byColor">Theo màu</button><button id="byAddr">Đúng địa chỉ</button></div>
+<div class="stat"><span id="moves"></span><span id="done"></span><span id="time"></span></div>
+<div class="stage" id="stage"><svg id="board" viewBox="-520 -520 1040 1040" role="img" aria-label="Bàn chơi Pizza"></svg><div id="cover" hidden><span>Đang tạm dừng</span><button id="resume">Tiếp tục</button></div></div>
+<div id="msg" aria-live="polite"></div>
+<div class="row"><button id="undo">Hoàn tác</button><button id="sort">Sắp xếp</button><button id="pause">Tạm dừng</button><button id="rand">Xáo trộn</button></div>
+<div class="row"><button id="helpBtn" aria-expanded="false">Luật chơi</button><button id="recBtn" aria-expanded="false">Thành tích</button><button id="sound"></button></div>
+<section class="panel" id="help" hidden><p><b>Cách chơi:</b> kéo tròn trên một vòng để xoay từng nấc 45° (vòng ngoài cùng cố định, màu trên vòng xoay theo vòng). Chạm một viên để trượt nó theo rãnh thẳng vào ô trống. Khi xong, hai ô trống nằm ở tâm.</p><p id="goal"></p></section>
+<section class="panel" id="records" hidden><b id="recTitle"></b><div class="row"><button id="byTime">Theo thời gian</button><button id="byMoves">Theo số bước</button></div><div id="recList"></div></section>
+</main>
+<script>
+// layers: 0 = centre disc, last = fixed outer ring. Spokes 0..7 clockwise from north.
+const ALL=[0,1,2,3,4,5,6,7],SECTOR='OPYKCRGB';
+const ODD=ALL.map(s=>s===0?[1,1]:(s%2?[0,1]:[1,0]));   // [open inward, open outward]
+const EVEN=ALL.map(s=>s===0?[1,1]:(s%2?[1,0]:[0,1]));
+const RIM=ALL.map(()=>[1,0]);
+const disc=sp=>ALL.map(s=>sp.includes(s)?[0,1]:null);
+// colours: R red B blue Y yellow P purple O orange K black C cyan G green
+const LEVELS={
+ S:{slots:[disc([0,4]),ODD,RIM], zones:null, sector:'OPYKCRGB',
+    start:[{0:'',4:'R'},['','B','K','G','Y','C','O','P'],['O','P','Y','K','C','R','G','B']]},
+ M:{slots:[disc([0,4]),ODD,EVEN,RIM], zones:['','R','Y','B'],
+    start:[{0:'B',4:'Y'},['R','R','B','R','R','Y','Y','B'],['R','R','Y','','B','R','Y','Y'],['B','B','','R','Y','B','Y','B']]},
+ L:{slots:[disc([0,4]),ODD,EVEN,ODD,RIM], zones:['','P','R','Y','B'],
+    start:[{0:'R',4:'Y'},['B','P','R','Y','','P','Y','R'],['R','P','B','P','','Y','R','P'],['P','B','B','Y','B','Y','B','R'],['R','Y','R','B','Y','P','B','P']]}
+};
+const mod=a=>((a%8)+8)%8;
+function initial(k){const L=LEVELS[k];return{rot:L.slots.map(()=>0),
+ cells:L.start.map((r,i)=>ALL.map(s=>L.slots[i][s]?r[s]:null))};}
+function slotAt(k,st,layer,w){const loc=mod(w-st.rot[layer]);return LEVELS[k].slots[layer][loc]?{loc,open:LEVELS[k].slots[layer][loc]}:null;}
+// empty cells a ball at (layer, world spoke w) can slide to
+function targets(k,st,layer,w){const out=[],N=st.cells.length;
+ for(const d of [-1,1]){let i=layer;for(;;){const j=i+d;if(j<0||j>=N)break;
+  const a=slotAt(k,st,i,w),b=slotAt(k,st,j,w);if(!a||!b)break;
+  if(!a.open[d>0?1:0]||!b.open[d>0?0:1])break;
+  if(st.cells[j][b.loc]!=='')break;out.push(j);i=j;}}
+ return out;}
+function slide(k,st,from,to,w){const a=slotAt(k,st,from,w).loc,b=slotAt(k,st,to,w).loc;
+ st.cells[to][b]=st.cells[from][a];st.cells[from][a]='';}
+// ball = colour letter, plus the ring number (0 = innermost) in address mode
+function sectored(k,addr){return addr||!LEVELS[k].zones;}
+function isHome(k,addr,ball,layer,loc){const L=LEVELS[k];if(layer===0)return false;
+ if(!sectored(k,addr))return ball===L.zones[layer];
+ return ball[0]===SECTOR[loc]&&(!addr||+ball[1]===layer-1);}
+function placed(k,addr,st){let n=0,t=0;st.cells.forEach((r,i)=>r.forEach((c,loc)=>{if(c){t++;if(isHome(k,addr,c,i,loc))n++;}}));return[n,t];}
+// every arrangement with an empty centre is reachable, so a plain shuffle is always solvable
+function shuffled(k,addr,rnd=Math.random){const L=LEVELS[k],n=L.slots.length,balls=[];
+ for(let i=1;i<n;i++)for(let l=0;l<8;l++)balls.push(!sectored(k,addr)?L.zones[i]:SECTOR[l]+(addr?i-1:''));
+ let st;do{for(let i=balls.length-1;i>0;i--){const j=rnd()*(i+1)|0;[balls[i],balls[j]]=[balls[j],balls[i]];}
+  let t=0;st={rot:L.slots.map((_,i)=>i<n-1?rnd()*8|0:0),
+   cells:L.slots.map((r,i)=>r.map(s=>!s?null:i?balls[t++]:''))};}while(placed(k,addr,st)[0]===balls.length);
+ return st;}
+function legal(k,st){const m=[],N=st.cells.length;
+ for(let i=0;i<N;i++)for(let w=0;w<8;w++){const a=slotAt(k,st,i,w);if(a&&st.cells[i][a.loc]!=='')for(const j of targets(k,st,i,w))m.push({t:'s',from:i,to:j,w});}
+ for(let i=0;i<N-1;i++)for(const d of [1,-1,2,-2,3,-3,4])m.push({t:'r',i,d});
+ return m;}
+function apply(k,st,m){if(m.t==='r')st.rot[m.i]=mod(st.rot[m.i]+m.d);else slide(k,st,m.from,m.to,m.w);}
+const COL={R:'#df3766',B:'#1e3eee',Y:'#f4c342',P:'#7b3fa0',O:'#ee8454',K:'#2e2e2e',C:'#59c3ee',G:'#469c35','':'#ffffff'};
+const GEO={S:{b:[0,180,335,495],c:[108,256,412],h:62,r:52},
+ M:{b:[0,135,255,375,495],c:[82,196,316,436],h:50,r:42},
+ L:{b:[0,120,215,310,405,500],c:[72,167,262,357,452],h:41,r:34}};
+const $=id=>document.getElementById(id),svg=$('board');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let size='S',addr=false,st,hist=[],moves=0,pick=null,drag=null,paused=false,used=0,since=null;
+const SYM=['<circle r="15"/>','<rect x="-14" y="-14" width="28" height="28"/>','<path d="M0 -18L17 12H-17Z"/>','<path d="M-14 -14L14 14M14 -14L-14 14"/>'];
+const elapsed=()=>used+(since?Date.now()-since:0);
+const stopClock=()=>{used=elapsed();since=null};
+const startClock=()=>{if(!since&&!paused&&moves&&!solved())since=Date.now()};
+function showTime(){const s=elapsed()/1000|0;$('time').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;}
+let done=false,game=0,recSort='ms',lastRec=null;
+const recKey=()=>`pizza3-rec-${size}-${addr?'a':'c'}`;
+const records=()=>{try{const r=JSON.parse(store.get(recKey()));return Array.isArray(r)?r:[]}catch(e){return[]}};
+const clockText=ms=>{const s=ms/1000|0;return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
+const order={ms:(a,b)=>a.ms-b.ms||a.moves-b.moves,moves:(a,b)=>a.moves-b.moves||a.ms-b.ms};
+function addRecord(){lastRec={ms:elapsed(),moves,at:Date.now()};const all=[...records(),lastRec];
+ store.set(recKey(),JSON.stringify([...new Set([...all.slice().sort(order.ms).slice(0,50),...all.slice().sort(order.moves).slice(0,50)])]));}
+function showRecords(){$('recTitle').textContent=`Cỡ ${size}, ${addr?'đúng địa chỉ':'theo màu'}`;
+ $('byTime').setAttribute('aria-pressed',recSort==='ms');$('byMoves').setAttribute('aria-pressed',recSort==='moves');
+ const r=records().sort(order[recSort]).slice(0,10);
+ $('recList').innerHTML=r.length?'<table><tr><th>#</th><th>Thời gian</th><th>Số bước</th><th>Ngày</th></tr>'+r.map((x,i)=>{const d=new Date(x.at);
+  return`<tr><td>${i+1}</td><td>${clockText(x.ms)}</td><td>${+x.moves}</td><td>${d.getDate()}/${d.getMonth()+1}</td></tr>`}).join('')+'</table>':'Chưa có ván nào hoàn thành. Giải xong một ván để ghi thành tích.';}
+// sounds are synthesised, so the game needs no audio files
+let ac=null,muted=store.get('pizza-muted')==='1';
+function audio(){if(muted)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}return ac;}
+function tone(f,to,dur,type='sine',vol=.18,delay=0){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur);}
+const sfx={slide:()=>tone(320,640,.12),notch:()=>tone(1500,600,.035,'square',.08),home:()=>{tone(880,880,.14,'sine',.14,.1);tone(1320,1320,.2,'sine',.1,.17)},
+ block:()=>tone(160,90,.14,'triangle',.3),undo:()=>tone(520,260,.12),sort:()=>tone(200,900,.3,'triangle',.16),
+ pause:()=>tone(600,300,.18,'triangle'),resume:()=>tone(300,600,.18,'triangle'),
+ shuffle:()=>{for(let i=0;i<8;i++)tone(400+Math.random()*900,200,.05,'square',.07,i*.045)},
+ win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,f,.28,'triangle',.2,.15+i*.12))};
+for(const ev of ['touchend','click','keydown'])document.addEventListener(ev,()=>audio(),{passive:true});
+function showSound(){$('sound').textContent=muted?'Âm thanh: tắt':'Âm thanh: bật';}
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// after a move: chime for balls arriving home; on a win, record it and line the rings up for free
+function finish(before){const[a,b]=placed(size,addr,st);if(a>before&&a<b)sfx.home();if(a!==b||done)return;
+ done=true;stopClock();addRecord();sfx.win();render();const id=game;
+ setTimeout(()=>{if(id!==game||st.rot.every(r=>!r))return;const old=st.rot.slice();st.rot.fill(0);sfx.sort();render();
+  if(!still())old.forEach((r,i)=>{if(r)$('layer'+i).animate([{transform:`rotate(${(r>4?r-8:r)*45}deg)`},{transform:'rotate(0deg)'}],{duration:700,easing:'ease-in-out'});});},600);}
+const clone=s=>({rot:s.rot.slice(),cells:s.cells.map(r=>r.slice())});
+const solved=()=>{const[a,b]=placed(size,addr,st);return a===b};
+const pt=(r,w)=>[r*Math.sin(w*Math.PI/4),-r*Math.cos(w*Math.PI/4)];
+function groove(g,i,open){const a=g.b[i],b=g.b[i+1],c=g.c[i],h=g.h,y=R=>-Math.sqrt(R*R-h*h);
+ let d=open[1]?`M${-h} ${y(b)}A${b} ${b} 0 0 1 ${h} ${y(b)}`:`M${-h} ${-c}A${h} ${h} 0 0 1 ${h} ${-c}`;
+ d+=open[0]?`L${h} ${y(a)}A${a} ${a} 0 0 0 ${-h} ${y(a)}Z`:`L${h} ${-c}A${h} ${h} 0 0 1 ${-h} ${-c}Z`;return d;}
+function render(){const L=LEVELS[size],g=GEO[size],n=L.slots.length,R=g.b[n],sec=sectored(size,addr);
+ let out=`<circle r="${R+18}" fill="#fff"/>`;
+ for(let i=n-1;i>=0;i--){
+  out+=`<g id="layer${i}">`;
+  if(i===0)out+=`<circle r="${g.b[1]}" fill="#fff" stroke="#0006" stroke-width="3"/>`;
+  else if(!sec)out+=`<circle r="${g.b[i+1]}" fill="${COL[L.zones[i]]}" stroke="#0006" stroke-width="3"/>`;
+  else{const a=g.b[i],b=g.b[i+1];for(let loc=0;loc<8;loc++){const w=loc+st.rot[i],[x1,y1]=pt(b,w-.5),[x2,y2]=pt(b,w+.5),[x3,y3]=pt(a,w+.5),[x4,y4]=pt(a,w-.5);
+    out+=`<path d="M${x1} ${y1}A${b} ${b} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${a} ${a} 0 0 0 ${x4} ${y4}Z" fill="${COL[SECTOR[loc]]}"/>`;}
+   out+=`<circle r="${b}" fill="none" stroke="#0006" stroke-width="4"/>`;}
+  L.slots[i].forEach((open,loc)=>{if(!open)return;const w=mod(loc+st.rot[i]),c=st.cells[i][loc];
+   out+=`<g transform="rotate(${w*45})"><path d="${groove(g,i,open)}" fill="#f2f0f3"/><path d="${groove(g,i,open)}" fill="none" stroke="#0002" stroke-width="5"/>`;
+   if(c){out+=`<g id="ball${i}_${w}"><circle cy="${-g.c[i]}" r="${g.r+5}" fill="#fff" stroke="#0003" stroke-width="3"/><circle cy="${-g.c[i]}" r="${g.r}" fill="${COL[c[0]]}"/>`;
+    if(c.length>1)out+=`<g transform="translate(0 ${-g.c[i]}) rotate(${-w*45}) scale(${g.r/34})" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round">${SYM[c[1]]}</g>`;
+    out+='</g>';}
+   else if(addr&&i>0)out+=`<g transform="translate(0 ${-g.c[i]}) rotate(${-w*45}) scale(${g.r/34})" fill="none" stroke="#bdbbc4" stroke-width="8" stroke-linejoin="round">${SYM[i-1]}</g>`;
+   out+='</g>';});
+  out+='</g>';}
+ if(pick)for(const[i,w]of pick.marks){const[x,y]=pt(g.c[i],w);out+=`<circle cx="${x}" cy="${y}" r="${g.r}" fill="none" stroke="#10293f" stroke-width="8" stroke-dasharray="14 10"/>`;}
+ svg.innerHTML=out;
+ const[a,b]=placed(size,addr,st);
+ $('moves').textContent='Số bước: '+moves;$('done').textContent=`Đúng chỗ: ${a}/${b}`;showTime();
+ if(!$('records').hidden)showRecords();
+ $('undo').disabled=paused||done||!hist.length;$('sort').disabled=paused||done||st.rot.every(r=>!r);$('pause').disabled=done;
+ $('pause').textContent=paused?'Tiếp tục':'Tạm dừng';$('cover').hidden=!paused;$('stage').classList.toggle('paused',paused);
+ const names=['○','□','△','✕'].slice(0,LEVELS[size].slots.length-1);
+ $('goal').innerHTML=addr?`<b>Đích:</b> mỗi viên về đúng miếng cùng màu trên đúng vòng của nó. Ký hiệu từ vòng trong ra ngoài: ${names.join(' ')}`:`<b>Đích:</b> mỗi viên về ${sectored(size,addr)?'miếng':'vòng'} cùng màu.`;
+ $('msg').textContent=done?`Xong! ${moves} bước, ${clockText(lastRec.ms)}. Đã ghi vào thành tích.`:pick?'Chọn tiếp ô được khoanh.':'';}
+function load(k,a){size=k;addr=a;st=shuffled(k,a);hist=[];moves=0;pick=null;drag=null;paused=false;used=0;since=null;done=false;game++;
+ [...$('sizes').children].forEach(x=>x.setAttribute('aria-pressed',x.textContent===k));
+ $('byColor').setAttribute('aria-pressed',!a);$('byAddr').setAttribute('aria-pressed',a);render();}
+function commit(prev,cost){hist.push({st:prev,moves});moves+=cost;pick=null;
+ if(!solved())startClock();}
+function setPaused(p){if(p===paused||done)return;(p?sfx.pause:sfx.resume)();paused=p;drag=null;pick=null;if(p)stopClock();else startClock();render();}
+function doSlide(from,to,w){const prev=clone(st),g=GEO[size],before=placed(size,addr,st)[0];sfx.slide();slide(size,st,from,to,w);commit(prev,1);render();
+ const el=$(`ball${to}_${w}`);if(el&&el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  el.animate([{transform:`translateY(${g.c[to]-g.c[from]}px)`},{transform:'none'}],{duration:160,easing:'ease-out'});finish(before);}
+function tap(i,w){if(solved())return;const a=slotAt(size,st,i,w);if(!a){pick=null;return render();}
+ if(pick){const m=pick.moves.find(m=>pick.marks.some(k=>k[0]===i&&k[1]===w)&&(pick.byBall?m.from===i&&m.w===w:m.to===i&&m.w===w));
+  if(m)return doSlide(m.from,m.to,m.w);pick=null;}
+ if(st.cells[i][a.loc]){const t=targets(size,st,i,w);
+  if(t.length===1)return doSlide(i,t[0],w);
+  if(!t.length)sfx.block();
+  if(t.length)pick={byBall:false,moves:t.map(j=>({from:i,to:j,w})),marks:t.map(j=>[j,w])};}
+ else{const m=legal(size,st).filter(m=>m.t==='s'&&m.to===i&&m.w===w);
+  if(m.length===1)return doSlide(m[0].from,i,w);
+  if(!m.length)sfx.block();
+  if(m.length)pick={byBall:true,moves:m,marks:m.map(x=>[x.from,w])};}
+ render();}
+function locate(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ const r=Math.hypot(p.x,p.y),ang=Math.atan2(p.x,-p.y)*180/Math.PI,b=GEO[size].b;
+ return{r,ang,i:b.findIndex((v,i)=>i<b.length-1&&r>=v&&r<b[i+1]),w:mod(Math.round(ang/45))};}
+svg.addEventListener('pointerdown',e=>{if(paused||drag||!e.isPrimary)return;const q=locate(e);if(q.i<0)return;
+ drag={...q,id:e.pointerId,last:q.ang,turn:0,notch:0,x:e.clientX,y:e.clientY,moved:false};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+svg.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;drag.moved=true;
+ const q=locate(e),d=((q.ang-drag.last+540)%360)-180;drag.last=q.ang;drag.turn+=d;
+ if(drag.i<LEVELS[size].slots.length-1&&!solved())$('layer'+drag.i).setAttribute('transform',`rotate(${drag.turn})`);
+ const notch=Math.round(drag.turn/45);if(notch!==drag.notch){drag.notch=notch;if(drag.i<LEVELS[size].slots.length-1&&!solved())sfx.notch();else sfx.block();}});
+function release(e,cancel){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+ if(cancel)return render();if(!d.moved)return tap(d.i,d.w);
+ if(d.i>=LEVELS[size].slots.length-1||solved())return render();
+ let k=mod(Math.round(d.turn/45));if(k>4)k-=8;
+ if(!k)return render();const prev=clone(st),before=placed(size,addr,st)[0];st.rot[d.i]=mod(st.rot[d.i]+k);commit(prev,Math.abs(k));sfx.notch();render();finish(before);}
+svg.addEventListener('pointerup',e=>release(e,false));svg.addEventListener('pointercancel',e=>release(e,true));
+for(const k of ['S','M','L']){const x=document.createElement('button');x.textContent=k;x.onclick=()=>{sfx.shuffle();load(k,addr)};$('sizes').appendChild(x);}
+$('byColor').onclick=()=>{sfx.shuffle();load(size,false)};$('byAddr').onclick=()=>{sfx.shuffle();load(size,true)};
+$('undo').onclick=()=>{const h=hist.pop();if(h){sfx.undo();st=h.st;moves=h.moves;pick=null;startClock();render();}};
+$('sort').onclick=()=>{if(st.rot.every(r=>!r))return;const prev=clone(st);const before=placed(size,addr,st)[0];st.rot.fill(0);commit(prev,1);sfx.sort();render();finish(before);};
+$('pause').onclick=()=>setPaused(!paused);$('resume').onclick=()=>setPaused(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&since)setPaused(true)});
+$('rand').onclick=()=>{sfx.shuffle();load(size,addr)};
+function toggle(btn,panel){const open=$(panel).hidden;for(const[b,p]of [['helpBtn','help'],['recBtn','records']]){$(p).hidden=!(p===panel&&open);$(b).setAttribute('aria-expanded',!$(p).hidden);}
+ if(panel==='records'&&open)showRecords();if(open)$(panel).scrollIntoView({block:'nearest',behavior:still()?'auto':'smooth'});}
+$('helpBtn').onclick=()=>toggle('helpBtn','help');$('recBtn').onclick=()=>toggle('recBtn','records');
+$('byTime').onclick=()=>{recSort='ms';showRecords()};$('byMoves').onclick=()=>{recSort='moves';showRecords()};
+$('sound').onclick=()=>{muted=!muted;store.set('pizza-muted',muted?'1':'0');showSound();sfx.slide()};showSound();
+setInterval(showTime,500);
+load('S',false);
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
