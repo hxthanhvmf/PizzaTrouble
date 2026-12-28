@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pizza Trouble">
-<meta name="theme-color" content="#e8c597">
-<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;-webkit-text-size-adjust:100%}html{background:#bd8a55}body{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);min-height:100vh!important;touch-action:manipulation}[hidden]{display:none!important}</style>
+<meta name="theme-color" content="#e3f3e4">
+<style>*{box-sizing:border-box}html,body{margin:0;min-height:100%;-webkit-text-size-adjust:100%}html{background:#e3f3e4}body{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);min-height:100vh!important;touch-action:manipulation}[hidden]{display:none!important}</style>
 <title>Pizza Trouble</title>
 <meta name="claude:search" content="Pizza Trouble, game giải đố: xoay các vòng bánh và trượt viên topping trong rãnh để đưa mỗi viên về miếng cùng màu. Có ba cỡ S, M, L. A rotating ring sliding-ball puzzle.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -16,12 +16,21 @@
 /* one fixed look, taken from the screenshots: blue table, round board, flat colours */
 :root{--sky:#7aadd0;--deep:#4788ba;--ink:#10293f;--paper:#fff;color-scheme:light}
 body.oven{--sky:#e8c597;--deep:#bd8a55;--ink:#3a2012;--paper:#fff6e3}
+body.fruit{--sky:#fdf6e3;--deep:#cfe8d4;--ink:#1f4a32;--paper:#fffaf0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27170%27%20viewBox%3D%270%200%20160%20170%27%3E%3Cg%20transform%3D%27translate%2810%20120%29%20rotate%2835%29%20scale%281%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%23a9cf8e%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%2060%29%20rotate%2895%29%20scale%280.8%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%23f2cf8a%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2830%2020%29%20rotate%28150%29%20scale%280.7%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%23c3dfa6%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3C/svg%3E") left top no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27170%27%20viewBox%3D%270%200%20160%20170%27%3E%3Cg%20transform%3D%27translate%28150%20125%29%20rotate%28-35%29%20scale%281%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%23a9cf8e%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28160%2050%29%20rotate%28-95%29%20scale%280.85%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%238fc08a%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28125%2015%29%20rotate%28-150%29%20scale%280.6%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%23f2cf8a%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3C/svg%3E") right top no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27170%27%20viewBox%3D%270%200%20160%20170%27%3E%3Cg%20transform%3D%27translate%2810%20170%29%20rotate%2830%29%20scale%281.1%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%239cc786%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%20130%29%20rotate%2880%29%20scale%280.75%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%23f2cf8a%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3C/svg%3E") left bottom no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27170%27%20viewBox%3D%270%200%20160%20170%27%3E%3Cg%20transform%3D%27translate%28150%20170%29%20rotate%28-30%29%20scale%281.1%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%239cc786%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%28165%20120%29%20rotate%28-80%29%20scale%280.75%29%27%3E%3Cpath%20d%3D%27M0%200C-55%20-25%20-65%20-100%200%20-150C65%20-100%2055%20-25%200%200Z%27%20fill%3D%27%23c3dfa6%27/%3E%3Cpath%20d%3D%27M0%200V-132M0%20-40L-34%20-68M0%20-40L34%20-68M0%20-82L-28%20-108M0%20-82L28%20-108%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.45%27%20stroke-width%3D%274%27%20fill%3D%27none%27/%3E%3C/g%3E%3C/svg%3E") right bottom no-repeat,linear-gradient(170deg,#e3f3e4,#fdf6e3 45%,#fdf6e3 65%,#dcf0e0)}
+body.fruit{background-size:96px,96px,110px,110px,auto}
+body.fruit #sizes button{border:2px solid #ecc98f}
+body.fruit #sizes button[aria-pressed=true]{background:#fff1d6;color:var(--ink);border-color:#e8893a;box-shadow:0 0 0 2px #e8893a}
+body.fruit #undo,body.fruit #helpBtn,body.fruit #sound{background:#fdd3c1;color:#8c3b22}
+body.fruit #sort{background:#d5e8ac;color:#3c5a17}
+body.fruit #pause,body.fruit #recBtn{background:#fde39c;color:#6e4c07}
+body.fruit #rand{background:#f0914a;color:#fff}
+body.fruit #skin{background:#d3eede}
 body{background:radial-gradient(circle at 50% 35%,var(--sky),var(--deep));min-height:100%;color:var(--ink);font:15px/1.45 system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 main{max-width:560px;margin:0 auto;padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 h1{margin:0;font-size:22px}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-button{font:600 15px system-ui,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:999px;padding:9px 13px;box-shadow:0 2px 0 #0003;cursor:pointer}
+button{font:600 14px system-ui,sans-serif;color:var(--ink);background:var(--paper);border:0;border-radius:999px;padding:9px 11px;box-shadow:0 2px 0 #0003;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 button:disabled{opacity:.45}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -119,12 +128,33 @@ const TOP={
  O:'<path d="M14 -22C-18 -34 -36 2 -18 20C-4 34 18 30 22 16" fill="none" stroke="#e8662b" stroke-width="20" stroke-linecap="round"/><path d="M-6 -33L-2 -18M-29 -12L-13 -7M-28 17L-14 8M-7 32L-4 17" stroke="#ffd2b0" stroke-width="4" stroke-linecap="round"/><path d="M11 -23L33 -31L28 -14L34 -3Z" fill="#c9431c"/>',
  C:'<path d="M-27 -20L-2 -33L27 -21L33 7L15 30L-17 31L-33 8Z" fill="#62c2e2" stroke="#2585a8" stroke-width="4" stroke-linejoin="round"/>'+dot(-11,-9,7,'#eefaff')+dot(13,-12,4,'#1d6f92')+dot(9,11,9,'#eefaff')+dot(-15,15,4,'#1d6f92'),
  B:dot(0,0,32,'#2c3fae')+dot(-12,-12,9,'#7283e6')+'<path d="M8 -8l5 9 10 1-7 7 3 10-11-4-9 6 1-11-8-6 11-3Z" fill="#131c5c"/>'};
+// "fruit" skin
+const FRUIT={R:'#ea4f5c',B:'#5573d6',Y:'#fbd441',P:'#9a58ae',O:'#fb9333',K:'#3b2942',C:'#f79ac6',G:'#8fc24c','':'#fcf0d4'};
+const leafAt=(x,y,rot,s,c='#4f9a3a')=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 0C-24 -14 -26 -50 0 -78C26 -50 24 -14 0 0Z" fill="${c}" stroke="#2f6b25" stroke-width="3"/><path d="M0 -4V-66" stroke="#a9d583" stroke-width="3"/></g>`;
+const citrus=(r,skin,flesh,n=8)=>dot(0,0,r,skin)+dot(0,0,r*.82,'#fff3cf')+Array.from({length:n},(_,k)=>`<path transform="rotate(${k*360/n})" d="M0 ${-r*.12}L${-r*.25} ${-r*.67}Q0 ${-r*.8} ${r*.25} ${-r*.67}Z" fill="${flesh}" stroke="${flesh}" stroke-width="${r*.06}" stroke-linejoin="round"/>`).join('');
+const calyx='<path d="M0 -14L-19 -22L-7 -25L-4 -34L3 -26L14 -30L9 -21L20 -18Z" fill="#4f9a3a" stroke="#2f6b25" stroke-width="2" stroke-linejoin="round"/>';
+const berry=(c,hi)=>dot(0,2,29,c)+ring(0,c,0)+dot(-11,-8,8,hi)+'<path d="M0 -20l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#1d2455"/>';
+const cluster=(c,hi,pts,r)=>pts.map(([x,y])=>dot(x,y,r,c)+dot(x-r*.3,y-r*.3,r*.28,hi)).join('');
+const FRU={
+ O:citrus(33,'#f08a1d','#fba62e'),
+ P:cluster('#8a3fa8','#c795dc',[[-17,-9],[1,-12],[18,-8],[-9,6],[10,6],[0,21]],10.5)+'<path d="M0 -20Q0 -30 8 -34" fill="none" stroke="#6b4a1f" stroke-width="4"/>'+leafAt(4,-24,62,.3),
+ Y:'<path d="M-33 -10Q0 -38 33 -10L7 27Q0 32 -7 27Z" fill="#ffd93b" stroke="#c48d0c" stroke-width="5" stroke-linejoin="round"/><path d="M0 24L-19 -11M0 24V-18M0 24L19 -11" stroke="#fff0a3" stroke-width="4" stroke-linecap="round"/>',
+ K:cluster('#33203d','#86689a',[[-13,-10],[4,-13],[17,-4],[-19,5],[-2,2],[13,11],[-10,18],[3,22]],10)+calyx,
+ C:dot(0,0,31,'#e0338a')+[0,1,2,3,4,5].map(k=>`<path transform="rotate(${k*60+15})" d="M-8 -28Q0 -36 6 -38Q4 -30 9 -27Z" fill="#8fc24c"/>`).join('')+dot(0,0,23,'#fffaf6')+[[-10,-9],[3,-13],[13,-3],[-14,4],[-2,-1],[8,9],[-7,13],[2,17],[14,10],[-3,7],[6,-5]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.8" ry="2.6" fill="#241a22"/>`).join(''),
+ R:'<path d="M0 33C-18 26 -34 2 -28 -12C-22 -25 -8 -20 0 -16C8 -20 22 -25 28 -12C34 2 18 26 0 33Z" fill="#e23b45" stroke="#a81f2b" stroke-width="3"/>'+[[-15,-4],[0,-2],[15,-4],[-9,10],[9,10],[0,21]].map(([x,y])=>dot(x,y,2.4,'#ffd9a0')).join('')+calyx,
+ G:dot(0,0,33,'#8a6a35')+dot(0,0,29,'#9fcf3f')+dot(0,0,11,'#f4f6cf')+Array.from({length:12},(_,k)=>dot(17*Math.cos(k*Math.PI/6),17*Math.sin(k*Math.PI/6),2.6,'#2d2a12')).join(''),
+ B:berry('#2f4aa8','#8fa8ee')};
+function fruitFrame(R){let out='';
+ for(const a of [45,135,225,315])out+=`<g transform="rotate(${a}) translate(0 ${-R-6})">${leafAt(0,0,-52,1.3)}${leafAt(0,0,52,1.3)}${leafAt(0,-4,0,1.05,'#6cb04a')}</g>`;
+ const d=(R+44)*.707;
+ return out+`<circle r="${R+26}" fill="#c78d50" stroke="#8a5a2b" stroke-width="4"/><circle r="${R+17}" fill="none" stroke="#e9c290" stroke-width="5"/><circle r="${R+4}" fill="#fcf0d4" stroke="#8a5a2b" stroke-width="3"/>`+`<g transform="translate(${-d} ${-d})">${citrus(60,'#f08a1d','#fba62e')}</g><g transform="translate(${d} ${d})">${citrus(60,'#efc51c','#ffe063')}</g>`;}
 const GEO={S:{b:[0,180,335,495],c:[108,256,412],h:62,r:52},
  M:{b:[0,135,255,375,495],c:[82,196,316,436],h:50,r:42},
  L:{b:[0,120,215,310,405,500],c:[72,167,262,357,452],h:41,r:34}};
 const $=id=>document.getElementById(id),svg=$('board');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let skin=store.get('pizza-skin')==='classic'?'classic':'oven';
+const SKINS={fruit:'🍊 Skin: Trái cây',oven:'🍕 Skin: Lò nướng',classic:'⚪ Skin: Cổ điển'};
+let skin=Object.hasOwn(SKINS,store.get('pizza-skin'))?store.get('pizza-skin'):'fruit';
 let size='S',addr=false,st,hist=[],moves=0,pick=null,drag=null,paused=false,used=0,since=null;
 const SYM=['<circle r="15"/>','<rect x="-14" y="-14" width="28" height="28"/>','<path d="M0 -18L17 12H-17Z"/>','<path d="M-14 -14L14 14M14 -14L-14 14"/>'];
 const elapsed=()=>used+(since?Date.now()-since:0);
@@ -178,23 +208,25 @@ const pt=(r,w)=>[r*Math.sin(w*Math.PI/4),-r*Math.cos(w*Math.PI/4)];
 function groove(g,i,open){const a=g.b[i],b=g.b[i+1],c=g.c[i],h=g.h,y=R=>-Math.sqrt(R*R-h*h);
  let d=open[1]?`M${-h} ${y(b)}A${b} ${b} 0 0 1 ${h} ${y(b)}`:`M${-h} ${-c}A${h} ${h} 0 0 1 ${h} ${-c}`;
  d+=open[0]?`L${h} ${y(a)}A${a} ${a} 0 0 0 ${-h} ${y(a)}Z`:`L${h} ${-c}A${h} ${h} 0 0 1 ${-h} ${-c}Z`;return d;}
-function render(){const L=LEVELS[size],g=GEO[size],n=L.slots.length,R=g.b[n],sec=sectored(size,addr),oven=skin==='oven',PAL=oven?OVEN:COL;
- let out=oven?`<circle r="${R+18}" fill="#d8923f" stroke="#9c5a22" stroke-width="3"/>`+Array.from({length:36},(_,k)=>{const a=k*Math.PI/18+(k%3)*.04,r=R+9+(k%4)*2-3;return dot(r*Math.sin(a),-r*Math.cos(a),3+k%3*2,k%2?'#b4702c':'#eab36a')}).join(''):`<circle r="${R+18}" fill="#fff"/>`;
+function render(){const L=LEVELS[size],g=GEO[size],n=L.slots.length,R=g.b[n],sec=sectored(size,addr),oven=skin==='oven',fruit=skin==='fruit',PAL=oven?OVEN:fruit?FRUIT:COL,art=oven?TOP:fruit?FRU:null;
+ const view=fruit?578:520;svg.setAttribute('viewBox',`${-view} ${-view} ${2*view} ${2*view}`);
+ let out=fruit?fruitFrame(R):oven?`<circle r="${R+18}" fill="#d8923f" stroke="#9c5a22" stroke-width="3"/>`+Array.from({length:36},(_,k)=>{const a=k*Math.PI/18+(k%3)*.04,r=R+9+(k%4)*2-3;return dot(r*Math.sin(a),-r*Math.cos(a),3+k%3*2,k%2?'#b4702c':'#eab36a')}).join(''):`<circle r="${R+18}" fill="#fff"/>`;
  for(let i=n-1;i>=0;i--){
   out+=`<g id="layer${i}">`;
   if(i===0)out+=`<circle r="${g.b[1]}" fill="${PAL['']}" stroke="#0006" stroke-width="3"/>`;
   else if(!sec)out+=`<circle r="${g.b[i+1]}" fill="${PAL[L.zones[i]]}" stroke="#0006" stroke-width="3"/>`;
   else{const a=g.b[i],b=g.b[i+1];for(let loc=0;loc<8;loc++){const w=loc+st.rot[i],[x1,y1]=pt(b,w-.5),[x2,y2]=pt(b,w+.5),[x3,y3]=pt(a,w+.5),[x4,y4]=pt(a,w-.5);
-    out+=`<path d="M${x1} ${y1}A${b} ${b} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${a} ${a} 0 0 0 ${x4} ${y4}Z" fill="${PAL[SECTOR[loc]]}"/>`;}
+    out+=`<path d="M${x1} ${y1}A${b} ${b} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${a} ${a} 0 0 0 ${x4} ${y4}Z" fill="${PAL[SECTOR[loc]]}"${fruit?' stroke="#fcf0d4" stroke-width="5"':''}/>`;}
    out+=`<circle r="${b}" fill="none" stroke="#0006" stroke-width="4"/>`;}
+  if(fruit&&i===0){const r=g.b[1];out+=`<g opacity=".28">${[60,120,240,300].map(a=>`<g transform="rotate(${a}) translate(0 ${-r*.62})">${citrus(r*.17,'#e9a52b','#f2c14e')}</g>`).join('')}</g><circle r="${r-4}" fill="none" stroke="#c78d50" stroke-width="9"/>`;}
   L.slots[i].forEach((open,loc)=>{if(!open)return;const w=mod(loc+st.rot[i]),c=st.cells[i][loc];
-   out+=`<g transform="rotate(${w*45})"><path d="${groove(g,i,open)}" fill="${oven?'#fbefce':'#f2f0f3'}"/><path d="${groove(g,i,open)}" fill="none" stroke="#0002" stroke-width="5"/>`;
-   if(c){out+=`<g id="ball${i}_${w}"><circle cy="${-g.c[i]}" r="${g.r+5}" fill="${oven?'#fff8e6':'#fff'}" stroke="#0003" stroke-width="3"/>`;
+   out+=`<g transform="rotate(${w*45})"><path d="${groove(g,i,open)}" ${fruit?(i?'fill="#fff" fill-opacity=".38"':'fill="#fff8e4"'):`fill="${oven?'#fbefce':'#f2f0f3'}"`}/><path d="${groove(g,i,open)}" fill="none" stroke="${fruit?(i?'#fff9':'#d9b878'):'#0002'}" stroke-width="5"/>`;
+   if(c){out+=`<g id="ball${i}_${w}"><circle cy="${-g.c[i]}" r="${g.r+5}" fill="${art?'#fff6df':'#fff'}" stroke="#0003" stroke-width="3"/>`;
     const upright=`translate(0 ${-g.c[i]}) rotate(${-w*45}) scale(${g.r/34})`,sym=(col,wd)=>`<g fill="none" stroke="${col}" stroke-width="${wd}" stroke-linejoin="round">${SYM[c[1]]}</g>`;
-    if(oven)out+=`<g transform="${upright}">${TOP[c[0]]}${c.length>1?dot(0,0,19,'#fff8e6')+ring(19,'#3a2012',2)+`<g transform="scale(.66)">${sym('#3a2012',9)}</g>`:''}</g>`;
+    if(art)out+=`<g transform="${upright}">${art[c[0]]}${c.length>1?`<g transform="translate(17 17)">${dot(0,0,17,'#fff8e6')+ring(17,'#3a2012',2.5)}<g transform="scale(.62)">${sym('#3a2012',10)}</g></g>`:''}</g>`;
     else out+=`<circle cy="${-g.c[i]}" r="${g.r}" fill="${COL[c[0]]}"/>`+(c.length>1?`<g transform="${upright}">${sym('#fff',7)}</g>`:'');
     out+='</g>';}
-   else if(addr&&i>0)out+=`<g transform="translate(0 ${-g.c[i]}) rotate(${-w*45}) scale(${g.r/34})" fill="none" stroke="${oven?'#c4ad7e':'#bdbbc4'}" stroke-width="8" stroke-linejoin="round">${SYM[i-1]}</g>`;
+   else if(addr&&i>0)out+=`<g transform="translate(0 ${-g.c[i]}) rotate(${-w*45}) scale(${g.r/34})" fill="none" stroke="${fruit?(i?'#ffffffcc':'#c4ad7e'):oven?'#c4ad7e':'#bdbbc4'}" stroke-width="8" stroke-linejoin="round">${SYM[i-1]}</g>`;
    out+='</g>';});
   out+='</g>';}
  if(pick)for(const[i,w]of pick.marks){const[x,y]=pt(g.c[i],w);out+=`<circle cx="${x}" cy="${y}" r="${g.r}" fill="none" stroke="#10293f" stroke-width="8" stroke-dasharray="14 10"/>`;}
@@ -259,8 +291,8 @@ window.addEventListener('pagehide',save);setInterval(()=>{if(since)save()},2000)
 function toggle(btn,panel){const open=$(panel).hidden;for(const[b,p]of [['helpBtn','help'],['recBtn','records']]){$(p).hidden=!(p===panel&&open);$(b).setAttribute('aria-expanded',!$(p).hidden);}
  if(panel==='records'&&open)showRecords();if(open)$(panel).scrollIntoView({block:'nearest',behavior:still()?'auto':'smooth'});}
 $('helpBtn').onclick=()=>toggle('helpBtn','help');$('recBtn').onclick=()=>toggle('recBtn','records');
-function showSkin(){document.body.classList.toggle('oven',skin==='oven');$('skin').textContent=skin==='oven'?'Skin: Lò nướng':'Skin: Cổ điển';}
-$('skin').onclick=()=>{skin=skin==='oven'?'classic':'oven';store.set('pizza-skin',skin);showSkin();render();};showSkin();
+function showSkin(){for(const k in SKINS)document.body.classList.toggle(k,k===skin);$('skin').textContent=SKINS[skin];}
+$('skin').onclick=()=>{const k=Object.keys(SKINS);skin=k[(k.indexOf(skin)+1)%k.length];store.set('pizza-skin',skin);showSkin();render();};showSkin();
 $('byTime').onclick=()=>{recSort='ms';showRecords()};$('byMoves').onclick=()=>{recSort='moves';showRecords()};
 $('sound').onclick=()=>{muted=!muted;store.set('pizza-muted',muted?'1':'0');showSound();sfx.slide()};showSound();
 setInterval(showTime,500);
